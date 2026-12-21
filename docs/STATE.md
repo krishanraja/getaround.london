@@ -195,15 +195,27 @@ NON-GOALS: live journey times, accounts, stored sessions, bookings.
 - Feedback path replaced (2026-11-14, ruling 2.2): the shared publishable key was revoked after it leaked from
   another site's bundle, so the form stopped (Mindmaker OS now lists no publishable key; Vercel still holds the
   dead SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY, which nothing reads any more). /api/feedback now forwards to a
-  Control Center route with a one-write bearer. Live again once CC has the receiving route and Krish sets
-  FEEDBACK_FORWARD_URL and FEEDBACK_FORWARD_BEARER in Vercel.
+  Control Center route with a one-write bearer (control-center `api/site/feedback.ts`). Notes arrive again:
+  Control Center has held the bearer's sha256 since the evening of 2026-11-14, and `public.product_feedback` holds two
+  getaround.london notes saved after that, a test on 2026-11-14 and one not marked as a test on 2026-11-20 (Mindmaker
+  OS, read 2026-12-21). The Vercel variables themselves were not read.
 - Install: Chrome reports no installability errors on https://getaround.london (manifest only, no service worker).
+
+## Live checks (production, 2026-12-21)
+- Home, sitemap index, llms.txt, /og/home.png and /api/status answer 200; the three sitemaps list 505 URLs; www and
+  tube.krishraja.com 308 to the apex. 67/67 unit tests and the secret guard pass at 0f00574.
 
 ## Open
 - Decided (Krish, 2026-10-22): not affiliated with TfL at all; say so subtly. Operator is Mindmaker LLC.
 - Governing law in /terms is England and Wales; Mindmaker LLC may be incorporated elsewhere. Krish to confirm.
-- Not verified on physical iOS/Android devices.
+- Search engines have not been told about the 505 pages, as far as this repository records. Clears when Krish submits
+  https://getaround.london/sitemap.xml in Google Search Console and Bing Webmaster Tools (Krish's accounts). Open since
+  2026-11-10.
 - National Rail times are estimates from distance; infrequent services (an hourly Southern) can look better than
   they are. No National Rail disruption data.
-- NEXT ACTION: Krish taps through getaround.london on his phone (Hatch End or Pinner, Surbiton, a venue, Copy for
-  WhatsApp, paste into a chat and check the preview card).
+- The feedback note of 2026-11-20 has no recorded outcome here. Clears when a session with access to Mindmaker OS reads
+  it, fixes what it names or says why not, and records that here without quoting the sender (this repository is public).
+- NEXT ACTION: Krish taps through getaround.london on a real phone, the one check no session can do (physical iOS and
+  Android are still unverified): start from Hatch End or Pinner and Surbiton, pick a venue, Copy for WhatsApp, paste
+  into a chat and check the preview card. Done when the plan and its card look right and this line records the phone,
+  the browser and the date; anything wrong becomes the next fix.
