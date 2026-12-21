@@ -60,7 +60,7 @@ and holds no key. `api/feedback.ts` validates the note, rate-limits the sender (
 minutes, per instance) and forwards the clean row server to server to a Control Center route, which stores it in
 `public.product_feedback` (Mindmaker OS). It needs two server variables, `FEEDBACK_FORWARD_URL` and
 `FEEDBACK_FORWARD_BEARER` (a bearer that allows only that one write). This app holds no database address or key.
-Without them the form says it could not send. Whether both are set in Vercel is tracked in `docs/STATE.md`.
+Without them the form says it could not send. The last proof that notes arrive is in `docs/STATE.md`.
 
 ## Secret guard
 

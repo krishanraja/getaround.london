@@ -195,9 +195,10 @@ NON-GOALS: live journey times, accounts, stored sessions, bookings.
 - Feedback path replaced (2026-11-14, ruling 2.2): the shared publishable key was revoked after it leaked from
   another site's bundle, so the form stopped (Mindmaker OS now lists no publishable key; Vercel still holds the
   dead SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY, which nothing reads any more). /api/feedback now forwards to a
-  Control Center route with a one-write bearer. The receiver now exists (control-center `api/site/feedback.ts`, since
-  2026-11-14). It answers 503 until Control Center holds the bearer's sha256; the form answers "Couldn't send" until
-  Vercel holds FEEDBACK_FORWARD_URL and FEEDBACK_FORWARD_BEARER. Whether those are set: unverified 2026-12-21.
+  Control Center route with a one-write bearer (control-center `api/site/feedback.ts`). Notes arrive again:
+  Control Center has held the bearer's sha256 since the evening of 2026-11-14, and `public.product_feedback` holds two
+  getaround.london notes saved after that, a test on 2026-11-14 and one not marked as a test on 2026-11-20 (Mindmaker
+  OS, read 2026-12-21). The Vercel variables themselves were not read.
 - Install: Chrome reports no installability errors on https://getaround.london (manifest only, no service worker).
 
 ## Live checks (production, 2026-12-21)
@@ -207,15 +208,14 @@ NON-GOALS: live journey times, accounts, stored sessions, bookings.
 ## Open
 - Decided (Krish, 2026-10-22): not affiliated with TfL at all; say so subtly. Operator is Mindmaker LLC.
 - Governing law in /terms is England and Wales; Mindmaker LLC may be incorporated elsewhere. Krish to confirm.
-- Not verified on physical iOS/Android devices. Clears when Krish does the phone run: start from Hatch End or Pinner
-  and Surbiton, pick a venue, Copy for WhatsApp, paste into a chat and check the preview card.
 - Search engines have not been told about the 505 pages, as far as this repository records. Clears when Krish submits
   https://getaround.london/sitemap.xml in Google Search Console and Bing Webmaster Tools (Krish's accounts). Open since
   2026-11-10.
 - National Rail times are estimates from distance; infrequent services (an hourly Southern) can look better than
   they are. No National Rail disruption data.
-- NEXT ACTION: reopen the feedback form, the only way a user can say what stopped them. Krish sets one new random
-  bearer as FEEDBACK_FORWARD_BEARER in Vercel, with FEEDBACK_FORWARD_URL pointing at Control Center's
-  `/api/site/feedback`, and stores the bearer's sha256 where that route reads it (control-center
-  `docs/app/everywhere/site-feedback.md`), then redeploys. Done when one real note sent from the live form shows its
-  thank-you and appears in `public.product_feedback`. If the values are already set, only that note is left to send.
+- The feedback note of 2026-11-20 has no recorded outcome here. Clears when a session with access to Mindmaker OS reads
+  it, fixes what it names or says why not, and records that here without quoting the sender (this repository is public).
+- NEXT ACTION: Krish taps through getaround.london on a real phone, the one check no session can do (physical iOS and
+  Android are still unverified): start from Hatch End or Pinner and Surbiton, pick a venue, Copy for WhatsApp, paste
+  into a chat and check the preview card. Done when the plan and its card look right and this line records the phone,
+  the browser and the date; anything wrong becomes the next fix.
