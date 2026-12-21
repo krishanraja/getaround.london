@@ -2,19 +2,27 @@
 
 Mobile-first web app that picks the fairest Tube station for two to four people to meet, then shows live pubs, bars and cafés right by the exit. Live at https://getaround.london.
 
+**The outcome:** someone in London gets a fair station and a good place by its exit in about a minute, on a phone,
+and sends the plan to a friend. Krish has set no North Star or number for this repository. What is live, what is
+blocked and the one next action are in [`docs/STATE.md`](docs/STATE.md), section "Open".
+
 - **One ask per screen**: "Where are you?", "Where are they?", then the result. A start point can be a station or anywhere on a line.
-- **Equal time / Fastest / Fewest changes** ranking over a (station, line) graph of 31 central and inner stations.
+- **Equal time / Fastest / Fewest changes** ranking over a (station, line) graph: start from any of 633 London
+  rail stations, meet at one of 329.
 - **Live venues** by the exit from Google Places, **live line status** from TfL, plan **deep links** and native share.
-- One-off sessions: nothing is stored. Nothing scrolls and no text is truncated, on any screen size.
+- One-off sessions: no plan or account is stored. The browser keeps only what the donation note needs (visits, and
+  whether it was shown); a feedback note is stored when someone sends one. Nothing scrolls and no text is truncated, on any screen size.
 
 ## Stack
 
-Vite + TypeScript + Tailwind (compiled, no CDN). One Vercel function: `api/venues.ts`.
+Vite + TypeScript + Tailwind (compiled, no CDN). Five Vercel functions in `api/`: `venues` (places), `status` (TfL
+lines), `plan` (the `/p` share page), `og` (its preview card) and `feedback`.
 
 ```
 npm install
-npm run dev        # app at http://localhost:5173 (AI venues need `vercel dev`)
-npm test           # routing, geolocation, sanitising, API handler
+npm run dev        # app at http://localhost:5173 (the `api/` functions need `vercel dev`)
+npm test           # routing, places, status, links, share cards, feedback
+npm run check:secrets
 npm run build
 ```
 
@@ -52,7 +60,7 @@ and holds no key. `api/feedback.ts` validates the note, rate-limits the sender (
 minutes, per instance) and forwards the clean row server to server to a Control Center route, which stores it in
 `public.product_feedback` (Mindmaker OS). It needs two server variables, `FEEDBACK_FORWARD_URL` and
 `FEEDBACK_FORWARD_BEARER` (a bearer that allows only that one write). This app holds no database address or key.
-Without them the form says it could not send.
+Without them the form says it could not send. Whether both are set in Vercel is tracked in `docs/STATE.md`.
 
 ## Secret guard
 
