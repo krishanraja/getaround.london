@@ -1,5 +1,7 @@
 # 2026-11-10: discoverability and social cards
 
+FOLDED into docs/STATE.md on 2026-12-22. The sitemap submission and the card checks are open there.
+
 STATUS: built, tested locally, merged to main (Krish asked for the merge). Production deploys from main via Vercel.
 WHAT: sitemap index with image entries (505 URLs), four intent guide pages, three-ways table and six-question FAQ on
 all 465 pair pages, llms.txt question map plus llms-full.txt, one social card per page (503), home card without the

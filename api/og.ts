@@ -17,16 +17,17 @@ const h = (type: string, style: Style, ...children: (Node | string | null | fals
 
 const fontCache = new Map<string, Promise<ArrayBuffer>>();
 function font(origin: string, file: string): Promise<ArrayBuffer> {
-    if (!fontCache.has(file)) {
-        fontCache.set(
-            file,
-            fetch(`${origin}/fonts/${file}`).then((r) => {
-                if (!r.ok) throw new Error(`font ${file} ${r.status}`);
-                return r.arrayBuffer();
-            }),
-        );
+    let load = fontCache.get(file);
+    if (!load) {
+        load = fetch(`${origin}/fonts/${file}`).then((r) => {
+            if (!r.ok) throw new Error(`font ${file} ${r.status}`);
+            return r.arrayBuffer();
+        });
+        fontCache.set(file, load);
+        // A failed download is not kept, or one bad moment would break every later card on this server.
+        load.catch(() => fontCache.delete(file));
     }
-    return fontCache.get(file)!;
+    return load;
 }
 
 export async function GET(request: Request): Promise<Response> {

@@ -181,6 +181,10 @@ NON-GOALS: live journey times, accounts, stored sessions, bookings.
   index-DgZqvSJR.js / index-oLhoIpLC.css = audited build; on production all seven moves slide the right way (you->them,
   Back, them->plan, plan->add, add->plan, Start again), no console errors, tap then Back lands on step 1; fit3 against
   production: 0 failures. Headless Chromium only; Safari and a physical phone not yet checked.
+- Glitch-free loading d1035c7 live (2026-10-23, dpl_AvvygHWpPq79MhZGBH5LqZ9XWD7Q): live bundle index-DkJiUO10.js /
+  index-DC-2WPTK.css = audited build; 5 font preloads return 200; throttled phone recordings (150 ms, 1.6 Mbps, 4x
+  CPU) of /, a shared plan and /p each show one fade-in with final fonts, no step-1 flash, no white /p page, places
+  fading in; fit3 against production 0 failures; no console warnings or errors on /, plan link or /p.
 
 - Feedback store live (2026-10-28, approved by Krish): migration product_feedback on Mindmaker OS.
   Readback: RLS on, no anon/authenticated table grants, submit_product_feedback is security
@@ -205,12 +209,24 @@ NON-GOALS: live journey times, accounts, stored sessions, bookings.
 - Home, sitemap index, llms.txt, /og/home.png and /api/status answer 200; the three sitemaps list 505 URLs; www and
   tube.krishraja.com 308 to the apex. 67/67 unit tests and the secret guard pass at 0f00574.
 
+## Fixed (2026-12-22)
+- A preview card failed for every later plan on a server once one font download failed there (api/og.ts kept the
+  failed promise). It now tries again; a test fails once and then draws the card.
+- When TfL does not answer, the plan says "Live line status unavailable" in the "Avoiding..." line's place, and the
+  next result screen asks again. Before, it looked the same as no disruption. Checked at 320x568 and 390x844: no scroll.
+- `.github/workflows/live-check.yml` reads the live home page, line status, a preview card, a shared plan and the
+  sitemap every morning. Venues are left out because each lookup is billed by Google.
+- vite 6 and vitest 4 clear the critical advisories (both are build tools). satori keeps one moderate advisory: its SVG
+  is only ever drawn to a PNG, never served.
+
 ## Open
 - Decided (Krish, 2026-10-22): not affiliated with TfL at all; say so subtly. Operator is Mindmaker LLC.
 - Governing law in /terms is England and Wales; Mindmaker LLC may be incorporated elsewhere. Krish to confirm.
 - Search engines have not been told about the 505 pages, as far as this repository records. Clears when Krish submits
   https://getaround.london/sitemap.xml in Google Search Console and Bing Webmaster Tools (Krish's accounts). Open since
   2026-11-10.
+- Card previews have not been checked in the real LinkedIn and X debuggers (from the 2026-11-10 note; WhatsApp is in the
+  phone check below).
 - National Rail times are estimates from distance; infrequent services (an hourly Southern) can look better than
   they are. No National Rail disruption data.
 - The feedback note of 2026-11-20 has no recorded outcome here. Clears when a session with access to Mindmaker OS reads

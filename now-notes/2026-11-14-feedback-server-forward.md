@@ -1,5 +1,8 @@
 # 2026-11-14: feedback form forwards through a server route (ruling 2.2)
 
+SUPERSEDED: folded into docs/STATE.md on 2026-12-22. The receiver exists and notes have arrived since 2026-11-14, so
+"still answers Couldn't send" and NOT YET below are history.
+
 STATUS: built and tested; merged to main on green CI (see the pull request). The live form still answers "Couldn't
 send" until the two gates below close, the same as since the key was revoked.
 WHY: the shared Mindmaker OS publishable key was revoked after it leaked from another site's public bundle. This
