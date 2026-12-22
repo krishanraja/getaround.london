@@ -23,6 +23,7 @@ import {
 } from './routing';
 import { SITE, parseOriginSlug, parsePlan, planPath, stationSlug } from './links';
 import { planMessage, plainMessage } from './message';
+import { readStatus, type LineIssues } from './status';
 import {
     isOpenAt,
     isVenueKind,
@@ -135,7 +136,8 @@ function routedAroundNote(current: Ranked): string | null {
 // ---------- live data ----------
 
 const venueCache = new Map<string, VenuesResponse | 'loading' | 'failed'>();
-let lineIssues: Record<string, { severity: number; text: string }> = {};
+let lineIssues: LineIssues = {};
+let statusUnknown = false;
 let statusLoad: Promise<void> | null = null;
 
 function requestVenues(stationId: string, kind: VenueKind) {
@@ -152,13 +154,12 @@ function requestVenues(stationId: string, kind: VenueKind) {
 }
 
 function requestStatus(): Promise<void> {
-    statusLoad ??= fetch('/api/status')
-        .then((r) => r.json())
-        .then((body: { lines?: typeof lineIssues }) => {
-            lineIssues = body.lines ?? {};
-            if (state.view === 'result') renderResult();
-        })
-        .catch(() => {});
+    statusLoad ??= readStatus().then((issues) => {
+        statusUnknown = !issues;
+        if (issues) lineIssues = issues;
+        else statusLoad = null; // the next result screen asks again
+        if (state.view === 'result') renderResult();
+    });
     return statusLoad;
 }
 
@@ -875,9 +876,10 @@ function renderResult() {
         : venuesFor(current.stationId).loading
           ? HERO_VENUE_LOADING
           : '';
-    const note = routedAroundNote(current);
+    const around = routedAroundNote(current);
+    const note = around ? `↺ ${around}` : statusUnknown ? 'Live line status unavailable' : '';
     $('heroNote').classList.toggle('hidden', !note);
-    $('heroNote').textContent = note ? `↺ ${note}` : '';
+    $('heroNote').textContent = note;
     $('heroStationLines').innerHTML = current.station.lines
         .map((l) => {
             const line = TFL_LINES[l];

@@ -11,6 +11,8 @@ import { isVenueKind, kindForTime, londonMinuteOfWeek, openAtMinute, weeklyHours
 import { cleanMessage, createLimiter, handleFeedback } from '../api/feedback';
 import { findSecrets } from '../scripts/check-secrets';
 import { avoidFromIssues } from '../src/routing';
+import { readStatus } from '../src/status';
+import { GET as ogCard } from '../api/og';
 
 const ids = Object.keys(STATIONS);
 
@@ -315,6 +317,48 @@ describe('TfL status', () => {
             windrush: { severity: 2, text: 'Suspended' },
             dlr: { severity: 3, text: 'Part Suspended' },
         });
+    });
+});
+
+describe('live line status in the app', () => {
+    const answer = (body: unknown, status = 200) => (async () => new Response(JSON.stringify(body), { status })) as typeof fetch;
+
+    it('tells no disruption apart from no answer', async () => {
+        expect(await readStatus(answer({ lines: {} }))).toEqual({});
+        expect(await readStatus(answer({ lines: { northern: { severity: 9, text: 'Minor Delays' } } }))).toEqual({
+            northern: { severity: 9, text: 'Minor Delays' },
+        });
+        expect(await readStatus(answer({ lines: {}, reason: 'upstream' }))).toBeNull();
+        expect(await readStatus(answer({}, 500))).toBeNull();
+        expect(await readStatus((async () => Promise.reject(new Error('offline'))) as typeof fetch)).toBeNull();
+    });
+});
+
+describe('preview card fonts', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it('recovers after a font download fails once', async () => {
+        const { readFileSync } = await import('node:fs');
+        const { resolve } = await import('node:path');
+        let healthy = false;
+        vi.stubGlobal('fetch', async (input: string | URL | Request) => {
+            const url = String(input);
+            if (url.includes('/api/status')) return new Response(JSON.stringify({ lines: {} }));
+            const file = url.split('/').pop()!;
+            if (file.endsWith('.woff')) {
+                if (!healthy) return new Response('busy', { status: 503 });
+                return new Response(readFileSync(resolve('public/fonts', file)));
+            }
+            return new Response(readFileSync(resolve('public/mark-512.png')), { headers: { 'content-type': 'image/png' } });
+        });
+        const request = () => new Request('https://getaround.london/api/og?from=brixton&to=camden-town');
+        await expect(ogCard(request())).rejects.toThrow('503');
+        healthy = true;
+        const card = await ogCard(request());
+        expect(card.status).toBe(200);
+        expect(card.headers.get('content-type')).toContain('image/png');
     });
 });
 

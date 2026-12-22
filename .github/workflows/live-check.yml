@@ -1,0 +1,23 @@
+# Once a day: does the live site still answer? CI only sees the code. Reads only,
+# needs no secret, and leaves out venues because each lookup is billed by Google.
+# A red run is the alert (GitHub mails the repository owner).
+name: Live check
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-live.mjs
